@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Android · Сессияға дайындық</title>
+<style>
+  :root{--bg:#f6f5f1;--card:#fff;--ink:#1b2230;--muted:#5d6675;--line:#e3e1da;--acc:#2f7d4f;--acc2:#2456c7;--bad:#c2452d;--soft:#e7f2ea}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  header{padding:22px 20px 8px;max-width:980px;margin:auto}
+  h1{margin:0 0 4px;font-size:26px}
+  header p{margin:0;color:var(--muted)}
+  nav{max-width:980px;margin:12px auto 0;padding:0 20px;display:flex;flex-wrap:wrap;gap:6px}
+  nav button{border:1px solid var(--line);background:var(--card);padding:7px 12px;border-radius:999px;cursor:pointer;font-size:14px;color:var(--ink)}
+  nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  main{max-width:980px;margin:16px auto 60px;padding:0 20px}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+  .box h2{margin:0 0 6px;font-size:20px}
+  .key{background:var(--soft);border-radius:10px;padding:12px 16px;margin:10px 0 4px}
+  .key ul{margin:4px 0;padding-left:20px}
+  .card{border:1px solid var(--line);border-radius:12px;margin:8px 0;overflow:hidden;background:#fff}
+  .q{padding:12px 16px;cursor:pointer;font-weight:600;display:flex;gap:10px;align-items:flex-start}
+  .q .n{color:var(--acc2);min-width:28px}
+  .q::after{content:"▾";margin-left:auto;color:var(--muted)}
+  .card.open .q::after{content:"▴"}
+  .a{display:none;padding:0 16px 14px 54px;color:#2a3344;white-space:pre-line}
+  .card.open .a{display:block}
+  .card.known{border-color:#9fd0b0;background:#f3faf5}
+  .mark{margin-top:8px;font-size:13px}
+  .mark button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;cursor:pointer;margin-right:6px}
+  code,.code{font-family:Consolas,monospace;background:#f0efe9;padding:1px 5px;border-radius:4px;font-size:.92em}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+  .btn{border:none;background:var(--acc);color:#fff;padding:9px 16px;border-radius:10px;cursor:pointer;font-size:15px}
+  .btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;padding:10px 14px;border-radius:10px;margin:6px 0;cursor:pointer;font-size:15px;color:var(--ink)}
+  .opt.ok{background:#e3f4e8;border-color:var(--acc)}
+  .opt.no{background:#fbe6e1;border-color:var(--bad)}
+  .exp{margin-top:8px;color:var(--muted)}
+  .progress{height:8px;background:#ebe9e2;border-radius:99px;overflow:hidden;margin:8px 0}
+  .progress div{height:100%;background:var(--acc);width:0}
+  .muted{color:var(--muted)}
+  .score{font-size:40px;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <h1>Android · Сессияға дайындық</h1>
+  <p>Лекциялар бойынша сұрақ–жауап. Сұрақты оқы → өзің ойша жауап бер → басып тексер → «Білемін» белгіле. Соңында «Тест» бөлімінде өзіңді тексер.</p>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+
+<script>
+const L = [
+{id:1,t:"№1 Кіріспе",title:"Дәріс №1 — Android платформасына кіріспе",
+key:["Android — смарт-құрылғыларға арналған ОЖ + қолданбалар платформасы.","Қосымша түрлері: Native (Kotlin/Java), Web (браузер), Cross-platform (Flutter, React Native).","Тарих: 2003 Android Inc. → 2005 Google сатып алды → 2007 Open Handset Alliance → 2008 алғашқы құрылғы.","Архитектура (жоғарыдан төмен): Қосымшалар → Application Framework → Android Runtime + Libraries → Linux Kernel.","Құралдар: Android Studio, SDK, Emulator.","Әзірлеу кезеңдері: Идея → UI/UX → Код → Тест → Жариялау."],
+cards:[
+["Мобильді қосымша дегеніміз не?","Телефонға немесе планшетке орнатылып, белгілі бір міндетті орындайтын бағдарлама. Пайдаланушының нақты әрекетін жеңілдетеді: ақпарат көрсетеді, дерек қабылдайды, есептейді, интернетпен байланысады, телефон мүмкіндіктерін қолданады.\nМысал: такси қосымшасы орынды алады → көлік табады → баға есептейді → тапсырыс береді."],
+["Мобильді қосымшалардың қандай түрлері бар?","1) Native (нативті) — бір ОЖ-ға арнайы жасалады, Android үшін Kotlin/Java. Жылдам, камера/GPS-ке толық қолжетімді.\n2) Web — браузер арқылы ашылады, орнату керек емес, бір код әр құрылғыда, бірақ құрылғы мүмкіндіктері шектеулі.\n3) Cross-platform — бір кодпен Android және iOS (Flutter, React Native)."],
+["Native мен Cross-platform айырмашылығы?","Native — бір платформаға арнап «тігілген киім»: жылдам, барлық мүмкіндікке қол жетеді.\nCross-platform — бір кодтық база бірнеше платформада (Android + iOS) жұмыс істейді, әмбебап шешім."],
+["Android дегеніміз не және не істейді?","Мобильді және басқа смарт-құрылғыларға арналған операциялық жүйе және қолданбалар платформасы.\n• аппараттық мүмкіндіктерді басқарады;\n• қосымшаларды іске қосуға орта береді;\n• интерфейсті көрсетеді;\n• интернет, камера, GPS, Bluetooth, сенсорлармен жұмысқа мүмкіндік береді."],
+["Android тарихының негізгі кезеңдері?","2003 — Android Inc. құрылды\n2005 — Google сатып алды\n2007 — Open Handset Alliance\n2008 — алғашқы коммерциялық Android құрылғысы\n2010–2020 — кең таралу\nБүгін — телефоннан бөлек көп құрылғы."],
+["Android неліктен кең таралған?","1) Ашық экожүйе — әртүрлі өндірушілер құрылғы шығара алады.\n2) Құрылғы таңдауы көп (баға, мүмкіндік).\n3) Әзірлеуші құралдары: Android Studio, SDK, эмулятор, құжаттама.\n4) Google Play экожүйесі — тарату, жаңарту."],
+["Android қай құрылғыларда қолданылады?","Смартфон, планшет, Wear OS (сағат), Android TV, Android Auto (көлік)."],
+["Android платформасының негізгі ерекшеліктері?","Көптапсырмалылық, хабарламалар (notification), интернет (API), мультимедиа, сенсорлар (GPS, акселерометр, камера), деректер (файл, preferences, database)."],
+["Android жүйесінің архитектурасы (деңгейлері)?","Жоғарыдан төмен:\n1) Қосымшалар (Карта, Банк, Камера)\n2) Application Framework — Activity, notification, location сияқты жүйелік қызметтер\n3) Android Runtime + Libraries — кодты орындау, дайын кітапханалар\n4) Linux Kernel — жад, процесс, драйвер, қауіпсіздік.\nҚосымша аппаратпен Android API/қызметтері арқылы жұмыс істейді."],
+["Android жобасының құрылымы қандай?","app/\n• manifests/AndroidManifest.xml — қосымша туралы негізгі конфигурация\n• java|kotlin/MainActivity — логика\n• res/layout/activity_main.xml — экран интерфейсі\n• res/drawable — суреттер\n• res/values — strings, colors."],
+["UI мен UX айырмашылығы?","UI — пайдаланушы көретін және әрекет жасайтын экран элементтері (көрінетін интерфейс).\nUX — пайдаланушының жалпы тәжірибесі. UI сол тәжірибені құрайды.\nЖақсы UI: түсінікті, қарапайым, бірізді, бейімделгіш."],
+["Негізгі UI элементтері қандай?","TextView — мәтін көрсету; EditText — мәтін енгізу; Button — әрекет; ImageView — сурет; CheckBox — бірнеше таңдау; RadioButton — бір таңдау."],
+["Android Studio, SDK және Emulator не үшін керек?","Android Studio — код жазу, интерфейс құру, жобаны жинау, қате табу (негізгі IDE).\nSDK — Android API, build tools, платформалық құралдар жиынтығы.\nEmulator/Device — қосымшаны виртуалды немесе нақты құрылғыда тексеру."],
+["Қосымшаны әзірлеудің кезеңдері?","1) Идея және мақсат — қандай мәселені шешеміз?\n2) UI/UX жобалау — пайдаланушы қалай әрекет етеді?\n3) Бағдарламалау — функцияны қалай жасаймыз?\n4) Тестілеу — қате бар ма?\n5) Жариялау — пайдаланушыға қалай жеткіземіз?"],
+["Android қосымшасы қалай жұмыс істейді (батырма басу мысалы)?","Пайдаланушы әрекеті → UI оқиғаны қабылдайды → код өңдейді → нәтиже экранда көрсетіледі.\nМысал: 5 және 7 енгізіп «Қосу» басады → «Нәтиже: 12»."]
+]},
+{id:2,t:"№2 Архитектура",title:"Дәріс №2 — Android қосымшасының архитектурасы және негізгі компоненттері",note:1,
+key:["4 негізгі компонент: Activity, Service, Broadcast Receiver, Content Provider.","Activity — UI бар бір экран; Service — UI-сыз фондық жұмыс; Broadcast Receiver — жүйелік/қосымша хабарларына жауап; Content Provider — деректерді басқа қосымшалармен бөлісу.","Барлық компонент AndroidManifest.xml-де тіркеледі (<activity>, <service>, <receiver>, <provider>).","Компоненттер Intent арқылы байланысады (Content Provider-ден басқасы — ContentResolver арқылы).","Service түрлері: Foreground (хабарламамен көрінеді), Background, Bound (bindService)."],
+cards:[
+["Android қосымшасының негізгі компоненттері қандай?","1) Activity — пайдаланушы интерфейсі бар бір экран.\n2) Service — интерфейссіз, фонда ұзақ жұмыс атқаратын компонент.\n3) Broadcast Receiver — жүйеден немесе басқа қосымшадан келген хабарларды (broadcast) қабылдайды.\n4) Content Provider — қосымшаның деректерін басқа қосымшаларға ортақ қол жеткізуге береді."],
+["Activity дегеніміз не?","Пайдаланушымен әрекеттесетін бір экран (терезе). Мысалы, кіру экраны, тізім экраны. Әр Activity — AppCompatActivity класынан мұраланған класс, layout-ты setContentView() арқылы жүктейді, өз өмірлік циклі бар. Қосымшада бірнеше Activity болуы мүмкін, біреуі негізгі (LAUNCHER)."],
+["Service дегеніміз не? Мысал.","UI-сыз фонда жұмыс істейтін компонент: музыка ойнату, файл жүктеу, деректерді синхрондау. Пайдаланушы басқа қосымшаға ауысса да жұмысын жалғастыра алады.\nТүрлері: Foreground (хабарлама көрсетеді, мысалы музыка плеері), Background, Bound (басқа компонент bindService() арқылы байланысады).\nӘдістері: onCreate(), onStartCommand(), onBind(), onDestroy(). startService()/stopService()."],
+["Broadcast Receiver дегеніміз не? Мысал.","Жүйелік немесе қосымша жіберген хабарландыруларға (broadcast) жауап беретін компонент. Мысалдар: батарея заряды аз (BATTERY_LOW), интернет қосылды/өшті, ұшақ режимі, құрылғы қосылды (BOOT_COMPLETED), SMS келді.\nКласс BroadcastReceiver-ден мұраланып, onReceive(Context, Intent) әдісі жазылады. Тіркеу: манифестте немесе кодта registerReceiver()."],
+["Content Provider дегеніміз не? Мысал.","Қосымшаның деректерін басқа қосымшаларға стандартты түрде (CRUD: query, insert, update, delete) ұсынатын компонент. Мысалы: Контактілер, Галерея, Күнтізбе. Деректерге content:// URI арқылы ContentResolver көмегімен жүгінеді."],
+["Компоненттер манифестте қалай тіркеледі?","<application> ішінде: <activity>, <service>, <receiver>, <provider>. Тіркелмеген компонентті жүйе іске қоса алмайды. Негізгі Activity intent-filter-де MAIN action және LAUNCHER category алады."],
+["Компоненттер бір-бірімен қалай байланысады?","Activity, Service, Broadcast Receiver — Intent (ниет/хабар) арқылы іске қосылады. Content Provider — ContentResolver арқылы."],
+["Android қосымшасының архитектуралық деңгейлері (жобада)?","UI қабаты (Activity/Fragment, XML) → логика (ViewModel) → деректер (Repository → SQLite/SharedPreferences/желі API). Бұл қабаттарға бөлу кодты түсінікті, тестілеуге ыңғайлы етеді (MVVM үлгісі)."],
+["Fragment дегеніміз не?","Activity ішіндегі қайта қолданылатын интерфейс бөлігі; өз layout-ы мен өмірлік циклі бар. Бір Activity-де бірнеше Fragment болуы мүмкін (мысалы, планшетте тізім + толық ақпарат)."],
+["Context дегеніміз не?","Қосымша ортасы туралы ақпаратқа және жүйелік ресурстарға (ресурстар, getSystemService, ДҚ, Intent іске қосу) қол жеткізу объектісі. Activity мен Application — Context-тің түрлері."]
+]},
+{id:3,t:"№3 Ресурстар, Activity",title:"Дәріс №3 — Ресурстар, Activity өмірлік циклі, калькулятор",
+key:["Қосымша = Интерфейс (XML) + Логика (Java/Kotlin); байланыс — id және findViewById().","strings.xml — мәтіндер, colors.xml — түстер (бір жерден өзгерту, көптілділік).","onCreate(): super.onCreate() + setContentView(R.layout.activity_main).","Өмірлік цикл: onCreate → onStart → onResume → onPause → onStop → onDestroy (+ onRestart).","EditText → санға: getText().toString() → Float.parseFloat(); нәтиже: setText(String.valueOf(res))."],
+cards:[
+["Android қосымшасы қандай екі бөліктен тұрады?","1) Интерфейс (XML) — пайдаланушы көретін экран.\n2) Логика (Java/Kotlin) — әрекетке жауап береді: оқиды, есептейді, тексереді, нәтиже шығарады.\nБайланыс: XML элементіне id беріледі, кодта findViewById() арқылы табылады."],
+["strings.xml не үшін керек?","Экрандағы мәтіндерді кодқа тікелей жазбай бір орталықта сақтау үшін. Артықшылығы: мәтінді өзгерту жеңіл, көптілді қосымша жасауға болады, қайталау азаяды. XML-де @string/... арқылы қолданылады."],
+["colors.xml не үшін керек?","Түстерге атау беріп сақтайды (primary, red, white…). Бір түсті көп экранда қолданғанда бір файлдан өзгерту жеткілікті. Мысалы: background=\"@color/...\"."],
+["onCreate() әдісі қашан орындалады және не істейді?","Activity алғаш құрылғанда орындалады.\nsuper.onCreate(...) — ата-класс механизмін іске қосады.\nsetContentView(R.layout.activity_main) — қай XML layout осы экран болатынын көрсетеді. Мұнда View элементтері байланыстырылады."],
+["Activity өмірлік циклінің әдістері?","onCreate() — алғаш құрылғанда\nonStart()/onResume() — экран көрінеді, пайдаланушымен белсенді жұмыс\nonPause()/onStop() — жартылай/толық көрінбей қалғанда\nonDestroy() — жойылғанда\nonRestart() — тоқтаған Activity қайта ашылғанда."],
+["ConstraintLayout-та constraint деген не және не үшін керек?","Элементтің орнын басқа элементке немесе parent-ке байланыстыратын шектеу (Start/End, Top/Bottom). Constraint берілмесе, Preview-де дұрыс тұрғанымен нақты құрылғыда орны бұзылуы мүмкін."],
+["findViewById() не істейді?","XML мен Java арасындағы көпір: R.id... арқылы XML-дегі нақты элементті тауып, Java айнымалысына байланыстырады. Содан кейін код мәтінді оқып, батырманы өңдеп, TextView-ді өзгерте алады."],
+["setOnClickListener() не үшін қолданылады?","Button басылған сәтте қандай код орындалатынын анықтайды. Listener — пайдаланушы әрекетін «тыңдайтын» механизм; код onClick(View view) ішінде орындалады."],
+["EditText-тегі мәтінді float санына қалай айналдырамыз?","float num = Float.parseFloat(editText.getText().toString());\ngetText() — мәнді алады, toString() — String-ке айналдырады, parseFloat() — санға. Бос өріс болса қате шығуы мүмкін → validation керек."],
+["Нәтижені TextView-ге қалай шығарамыз?","resultTextView.setText(String.valueOf(res));\nString.valueOf() санды мәтінге айналдырады."],
+["Калькуляторға 25.5 және 35.75 енгізсе нәтиже?","61.25"],
+["Неге id мағыналы болуы керек?","Кодты түсінікті ету үшін: button1 емес, add_button, number_field_1, resultTextView сияқты."],
+["Жиі кездесетін қателер (№3)?","Wrong id (R.id XML-мен сәйкес емес); No constraint; Empty input (бос EditText-ті санға түрлендіру); Wrong inputType; Hardcoded text/color (ресурсқа шығармау)."]
+]},
+{id:4,t:"№4 Layout, View",title:"Дәріс №4 — UI, Layout түрлері, View және ViewGroup",
+key:["View — жеке элемент (TextView, Button…); ViewGroup — басқа View-терді қамтиды (LinearLayout, ConstraintLayout).","dp — өлшем мен аралық; sp — мәтін өлшемі (шрифт баптауын ескереді).","wrap_content — мазмұнына сай; match_parent — ата-ана өлшемі; 0dp — constraint арасын толтыру.","Margin — сыртқы аралық; Padding — ішкі аралық.","gravity — ішіндегі мазмұнды туралау; layout_gravity — элементтің ата-анадағы орны.","Layout түрлері: Linear, Constraint, Frame (қабаттау), ScrollView (бір бала)."],
+cards:[
+["UI дегеніміз не және пайдаланушыға қандай қызмет атқарады?","User Interface — пайдаланушы көретін және әрекет жасайтын интерфейс. Қандай дерек енгізу керегін және нәтижені түсіндіреді."],
+["Экранды құрудағы екі қабат?","XML — экранның сыртқы құрылымы (қандай элемент, қайда).\nJava — элементтердің әрекеті мен деректерді өңдеу.\nActivity өмірлік циклді басқарады және layout-ты жүктейді (setContentView)."],
+["View мен ViewGroup айырмашылығы?","View — экрандағы элементтердің базалық класы, жеке элемент (TextView, EditText, Button).\nViewGroup — басқа View элементтерін қамтып, орналастыратын контейнер (LinearLayout, ConstraintLayout). ViewGroup өзі де View."],
+["Layout XML файлы қай жерде сақталады, құрылымы қандай?","res/layout ішінде. Бір түбірлік элемент болады. xmlns:android — Android атрибуттарының атаулар кеңістігі."],
+["dp және sp қай кезде қолданылады?","dp — интерфейс өлшемі мен арақашықтығы үшін.\nsp — мәтін өлшемі үшін, пайдаланушының қаріп баптауын ескереді."],
+["wrap_content пен match_parent айырмашылығы?","wrap_content — элемент мазмұнына сай өлшенеді.\nmatch_parent — ата-ананың барлық қолжетімді өлшемін алады.\nConstraintLayout ішінде созу үшін 0dp + екі жақ constraint қолданылады."],
+["Margin мен padding айырмашылығы?","Margin — элементтің сыртындағы бос аралық (көршіден қашықтық).\nPadding — элемент шеті мен оның ішіндегі мазмұн арасындағы аралық."],
+["LinearLayout-та orientation және weight не істейді?","orientation=\"vertical\" — жоғарыдан төмен, \"horizontal\" — бір қатарға орналастырады. XML-дегі реті экрандағы ретті анықтайды.\nlayout_weight — бос орынды үлеске бөледі (екі батырмаға weight=1 → тең бөлінеді; көлденеңде width=0dp)."],
+["gravity мен layout_gravity айырмашылығы?","gravity — контейнердің өз ішіндегі мазмұнды туралайды (TextView ішіндегі мәтін center).\nlayout_gravity — баланың ата-анасындағы орнын анықтайды."],
+["ConstraintLayout элементіне қандай байланыстар қажет?","Кемінде бір көлденең (Start/End) және бір тік (Top/Bottom) байланыс. Мысалы: layout_constraintTop_toBottomOf=\"@id/title\". Тік байланыс болмаса, іске қосқанда элемент жоғарыға жылжиды."],
+["Layout түрлері және қашан қолданылады?","LinearLayout — бір қатар/бағандағы қарапайым форма.\nConstraintLayout — элементтер бір-біріне қатысты, икемді экран.\nFrameLayout — элементтерді қабаттау.\nScrollView — ұзын мазмұнды айналдыру, бір тікелей баласы болады."]
+]},
+{id:5,t:"№5 Басқару элементтері",title:"Дәріс №5 — Басқару элементтері",
+key:["TextView — көрсету, EditText — енгізу, Button — әрекет, ImageView — сурет.","CheckBox — бірнеше тәуелсіз таңдау (isChecked()); RadioGroup+RadioButton — бір таңдау (getCheckedRadioButtonId(), View.NO_ID).","hint — бос өрістегі көмекші мәтін; text — нақты мәтін.","inputType — пернетақта түрі, бірақ тексеруді алмастырмайды!","Switch — 2 күй; SeekBar — пайдаланушы мән таңдайды; ProgressBar — тек барысты көрсетеді."],
+cards:[
+["TextView мен EditText айырмашылығы?","TextView — мәтінді көрсетеді (тақырып, нәтиже).\nEditText — пайдаланушыға мәтін енгізуге мүмкіндік береді."],
+["hint пен text айырмашылығы?","hint — өріс бос кезде көрінетін көмекші мәтін (сұр түсті, енгізгенде жоғалады).\ntext — элементтің нақты мәтіні/мәні."],
+["inputType деген не? Ол деректің дұрыстығын толық қамтамасыз ете ме?","inputType — дерек түрін және пернетақта режимін анықтайды (textEmailAddress, number, textPassword).\nЖОҚ, толық қамтамасыз етпейді: көшірілген дерек қате болуы мүмкін, сондықтан кодта тексеру (бос жол, санға айналдыру, шек) керек. textPassword тек жасырады, шифрламайды."],
+["findViewById қашан шақырылады?","setContentView() layout-ты жүктегеннен КЕЙІН, әдетте onCreate() ішінде. R.id.nameInput XML-дегі @+id/nameInput-ке сәйкес болуы керек."],
+["Мәтінді оқу және көрсету әдістері?","getText() — енгізілген мәтін; toString() — String-ке; trim() — басы мен соңындағы бос орынды алып тастайды; setText() — жаңа мәтін көрсетеді."],
+["CheckBox пен RadioGroup қай жағдайда қолданылады?","CheckBox — бірнеше тәуелсіз таңдау (қызығушылықтар, келісім). isChecked() → boolean.\nRadioGroup ішіндегі RadioButton — тек БІР нұсқа (Күндізгі/Қашықтан). getCheckedRadioButtonId(); таңдау жоқ болса View.NO_ID."],
+["RadioGroup-тан тыс RadioButton не болады?","Олар өздігінен бір топ болмайды — бірнешеуін қатар таңдауға болып қалады."],
+["ImageView-ға қандай атрибуттар маңызды?","src=\"@drawable/profile\" (сурет res/drawable-да), scaleType=\"fitCenter\" (пропорция сақталады), contentDescription (қолжетімділік үшін сипаттама)."],
+["Switch не үшін?","Екі күйлі баптауды қосу/өшіру (хабарлама, қараңғы режим). isChecked() арқылы оқылады."],
+["SeekBar және ProgressBar айырмашылығы?","SeekBar — пайдаланушы аралықтан мән ТАҢДАЙДЫ (дыбыс 0–100, setMax/setProgress/getProgress).\nProgressBar — тек орындалу барысын КӨРСЕТЕДІ, пайдаланушы өзгертпейді."],
+["Енгізуді тексеру мысалы (жас)?","value = ageInput.getText().toString().trim();\ntry { int age = Integer.parseInt(value); if (age<1||age>120) ageInput.setError(\"1–120\"); }\ncatch (NumberFormatException e) { ageInput.setError(\"Бүтін сан енгізіңіз\"); }"],
+["enabled=false не істейді?","Батырманы уақытша қолжетімсіз етеді."]
+]},
+{id:6,t:"№6 Оқиғалар",title:"Дәріс №6 — Оқиғаларды өңдеу",
+key:["Оқиға моделі: Пайдаланушы → View (көз) → Listener → Callback (Handler) → Нәтиже.","Оқиғалар: Click, Long Click, Touch, Text Change, Checked Change.","OnLongClickListener boolean қайтарады: true = өңделді.","Touch: ACTION_DOWN / MOVE / UP.","TextWatcher: beforeTextChanged, onTextChanged, afterTextChanged.","Toast — қысқа, өзі жоғалады; Snackbar — төменде, әрекет батырмасы болады.","Ауыр жұмыс UI ағынында емес!"],
+cards:[
+["Android-та оқиға дегеніміз не?","Қолданушының немесе жүйенің интерфейсте орын алған әрекеті туралы хабар: батырманы басу, мәтін теру, құсбелгі қою, ұзақ басу. Оқиға болғанда тіркелген өңдегіш кодты орындайды."],
+["View, Listener және callback қалай байланысады?","View — оқиғаның көзі (Button).\nListener — оқиғаны бақылайтын интерфейс.\nCallback/Handler — нақты әрекетті орындайтын код.\nПайдаланушы → View → Listener → Callback → Нәтиже."],
+["Жиі қолданылатын оқиға түрлері?","Click — бір рет басу; Long Click — ұзақ басу; Touch — тию/жылжу/жіберу; Text Change — мәтін өзгеруі; Checked Change — таңдау күйінің өзгеруі."],
+["setOnClickListener() қай жерде орнатылады?","Әдетте onCreate() ішінде, setContentView()-тен кейін.\nbtn.setOnClickListener(v -> { ... });"],
+["OnClick пен OnLongClick айырмашылығы?","OnClick — бір рет басу, ештеңе қайтармайды.\nOnLongClick — ұзақ басу, boolean қайтарады: true → оқиға өңделді. Қосымша командаларға ыңғайлы (мысалы, өрісті тазалау)."],
+["Toast пен Snackbar айырмашылығы?","Toast — қысқа, автоматты жоғалатын хабарлама: Toast.makeText(this,\"Сақталды\",Toast.LENGTH_SHORT).show();\nSnackbar — экранның төменгі бөлігінде, әрекет батырмасын қоса алады."],
+["TextWatcher қай жағдайда қажет?","Мәтін әр енгізілген сайын әрекет жасау керек болғанда (мысалы, таңба санын тікелей көрсету). addTextChangedListener(); әдістері: beforeTextChanged(), onTextChanged(), afterTextChanged()."],
+["OnTouchListener неге барлық батырмаға ұсынылмайды?","Click әрекетімен қабаттасуы мүмкін, оқиғаны толық тұтынса қолжетімділік пен click мінез-құлқы бұзылады. Қарапайым батырмаға OnClickListener жеткілікті. Әрекеттер: ACTION_DOWN, ACTION_MOVE, ACTION_UP."],
+["EditText бос екенін қалай тексереміз?","String v = edit.getText().toString().trim();\nif (v.isEmpty()) { edit.setError(\"Атыңызды енгізіңіз\"); return; }"],
+["CheckBox/RadioGroup күй өзгерісін қалай тыңдаймыз?","setOnCheckedChangeListener(). CheckBox: (button, checked) → checked true/false. RadioGroup: (group, checkedId) → checkedId арқылы қай RadioButton таңдалғанын анықтаймыз."],
+["SeekBar тыңдаушысының әдістері?","OnSeekBarChangeListener: onProgressChanged(), onStartTrackingTouch(), onStopTrackingTouch()."],
+["Оқиғаны өңдеудің екі тәсілі?","1) Анонимді класс — new View.OnClickListener(){ @Override onClick(...) } — барлық әдісті анық жазады.\n2) Лямбда — v -> {...}, бір абстрактілі әдісі бар интерфейске ықшам жазба.\nБір View-ге setOnClickListener() қайта шақырылса, бұрынғысы алмастырылады."],
+["Неге ауыр тапсырмаларды main thread-те орындамау керек?","View callback-тері негізгі (UI) ағынға келеді; ауыр есептеу/желі интерфейсті қатырып қояды. Фондық ағында орындап, нәтижені UI ағынына қайтару керек."],
+["Logcat және debugger не үшін?","Қателерді табу: логтарды көру, кодты қадамдап орындау. findViewById() null қайтарса — id немесе setContentView файлын тексеру; бос мәтінді санға айналдыру NumberFormatException туғызады."]
+]},
+{id:7,t:"№7 Intent, навигация",title:"Дәріс №7 — Activity, Intent және экрандар арасындағы навигация",note:1,
+key:["Өмірлік цикл: onCreate → onStart → onResume → [жұмыс] → onPause → onStop → onDestroy; onStop-тан қайта оралса onRestart → onStart.","Intent — компоненттер арасындағы хабар: басқа экранды ашу, дерек беру.","Явный (explicit): new Intent(this, SecondActivity.class). Неявный (implicit): action арқылы (ACTION_VIEW, ACTION_SEND, ACTION_DIAL).","Дерек беру: intent.putExtra(\"key\", value) → getIntent().getStringExtra(\"key\").","Нәтиже қайтару: registerForActivityResult + setResult(RESULT_OK, data) + finish().","finish() — ағымдағы Activity-ді жабады; «Артқа» басылғанда back stack-тан шығады."],
+cards:[
+["Activity өмірлік циклін толық айтып бер.","onCreate() — құрылады, layout жүктеледі.\nonStart() — экран көріне бастайды.\nonResume() — белсенді, пайдаланушы әрекеттеседі.\nonPause() — басқа терезе жартылай жабады (фокус жоғалады).\nonStop() — экран толық көрінбейді.\nonRestart() — тоқтаған Activity қайта ашылғанда (одан кейін onStart).\nonDestroy() — Activity жойылады (finish() немесе жүйе)."],
+["Экранды бұрғанда Activity-ге не болады?","Конфигурация өзгереді → Activity жойылып (onPause→onStop→onDestroy), қайта құрылады (onCreate→onStart→onResume). Деректер сақталмаса жоғалады → onSaveInstanceState(Bundle) немесе ViewModel қолданылады."],
+["Intent дегеніміз не?","Android компоненттері арасындағы хабар (ниет) объектісі. Ол арқылы басқа Activity-ді ашамыз, Service іске қосамыз, broadcast жібереміз, деректер береміз."],
+["Explicit және implicit Intent айырмашылығы?","Explicit (айқын) — нақты класс көрсетіледі: new Intent(this, SecondActivity.class). Өз қосымшаның ішінде.\nImplicit (айқын емес) — тек әрекет көрсетіледі, жүйе сәйкес қосымшаны табады: new Intent(Intent.ACTION_VIEW, Uri.parse(\"https://...\")) — браузер; ACTION_DIAL — қоңырау; ACTION_SEND — бөлісу."],
+["Екінші экранды қалай ашамыз?","Intent intent = new Intent(MainActivity.this, SecondActivity.class);\nstartActivity(intent);\nSecondActivity манифестте <activity> ретінде тіркелуі керек."],
+["Экрандар арасында деректерді қалай береміз?","Жіберу: intent.putExtra(\"name\", \"Айдана\"); intent.putExtra(\"age\", 20); startActivity(intent);\nҚабылдау (SecondActivity, onCreate): String name = getIntent().getStringExtra(\"name\"); int age = getIntent().getIntExtra(\"age\", 0);\n(0 — әдепкі мән). Күрделі объект үшін Serializable/Parcelable."],
+["Bundle дегеніміз не?","Кілт–мән жұптарын сақтайтын контейнер. Intent extras ішінде, onSaveInstanceState-те күйді сақтауда қолданылады."],
+["Екінші экраннан нәтижені қалай қайтарамыз?","Бірінші экранда: launcher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> { if(result.getResultCode()==RESULT_OK) {...result.getData()...} }); launcher.launch(intent);\nЕкінші экранда: Intent data = new Intent(); data.putExtra(...); setResult(RESULT_OK, data); finish();"],
+["finish() не істейді? Back stack деген не?","finish() — ағымдағы Activity-ді жабады, алдыңғы экранға қайтады.\nBack stack — ашылған Activity-лердің стегі (LIFO): жаңасы үстіне қосылады, «Артқа» басқанда үстіңгісі жойылады."],
+["Intent-filter не үшін керек?","Activity қандай implicit Intent-терді қабылдай алатынын манифестте жариялайды (action, category, data). Мысалы, MAIN + LAUNCHER — қосымшаның басты экраны."]
+]},
+{id:8,t:"№8 SharedPrefs, файлдар",title:"Дәріс №8 — Деректерді сақтау: SharedPreferences және файлдар",note:1,
+key:["Сақтау тәсілдері: SharedPreferences (кілт–мән), ішкі/сыртқы файлдар, SQLite/Room (кесте), сервер/бұлт, DataStore (жаңа).","SharedPreferences: getSharedPreferences(\"name\", MODE_PRIVATE) → edit().putString(...).apply(); оқу: getString(\"key\", әдепкі).","apply() — асинхронды, commit() — синхронды және boolean қайтарады.","Ішкі файл: openFileOutput(\"a.txt\", MODE_PRIVATE) / openFileInput(); тек осы қосымшаға, жойғанда өшеді.","Сыртқы: getExternalFilesDir() — қосымшаның жеке бумасы, рұқсатсыз."],
+cards:[
+["Android-та деректерді сақтаудың қандай тәсілдері бар?","1) SharedPreferences — кілт–мән, қарапайым баптаулар.\n2) Ішкі сақтау (Internal storage) — қосымшаның жеке файлдары.\n3) Сыртқы сақтау (External storage) — үлкен файлдар, медиа.\n4) SQLite / Room — құрылымдалған кестелік деректер.\n5) Желі/бұлт — серверде.\n(+ DataStore — SharedPreferences-тің заманауи баламасы.)"],
+["SharedPreferences дегеніміз не? Не сақтайды?","Қарапайым деректерді кілт–мән жұбы ретінде XML файлда сақтайтын механизм. Типтер: String, int, boolean, float, long, Set<String>. Мысалы: тақырып (қараңғы/жарық), тіл, логин, «бірінші рет ашылды ма»."],
+["SharedPreferences-ке қалай жазамыз?","SharedPreferences prefs = getSharedPreferences(\"settings\", MODE_PRIVATE);\nSharedPreferences.Editor ed = prefs.edit();\ned.putString(\"name\", \"Айдана\");\ned.putBoolean(\"dark\", true);\ned.apply();"],
+["SharedPreferences-тен қалай оқимыз?","String name = prefs.getString(\"name\", \"\");\nboolean dark = prefs.getBoolean(\"dark\", false);\nЕкінші параметр — кілт жоқ болса қайтатын әдепкі мән. Жою: edit().remove(\"key\").apply(); бәрін: clear()."],
+["apply() мен commit() айырмашылығы?","apply() — асинхронды, фонда жазады, ештеңе қайтармайды (ұсынылады).\ncommit() — синхронды, негізгі ағынды бұғаттайды, boolean (сәтті/жоқ) қайтарады."],
+["MODE_PRIVATE не білдіреді?","Файлға тек осы қосымша ғана қол жеткізе алады (әдепкі және қауіпсіз режим)."],
+["Ішкі (internal) файлға қалай жазамыз және оқимыз?","Жазу: FileOutputStream fos = openFileOutput(\"notes.txt\", MODE_PRIVATE); fos.write(text.getBytes()); fos.close();\nОқу: FileInputStream fis = openFileInput(\"notes.txt\"); ... BufferedReader арқылы оқу; close().\ntry-catch (IOException) міндетті. Қосымша жойылғанда файлдар да жойылады."],
+["Ішкі және сыртқы сақтау айырмашылығы?","Ішкі (getFilesDir) — тек осы қосымшаға, жасырын, әрқашан қолжетімді, көлемі шектеулі.\nСыртқы (getExternalFilesDir) — көлемі үлкен, медиа үшін; қосымшаның жеке бумасы рұқсатсыз, ортақ бумаларға (Pictures, Music) MediaStore/рұқсат керек."],
+["Қай деректі қайда сақтау керек?","Баптау, тіл, тақырып → SharedPreferences.\nМәтін, сурет, құжат → файлдар.\nСтуденттер, тапсырыстар тізімі (кесте, іздеу) → SQLite/Room.\nБарлық құрылғыға ортақ → сервер (API)."],
+["Құпия деректерді (пароль, токен) қалай сақтау керек?","Ашық SharedPreferences-те емес — EncryptedSharedPreferences немесе Android Keystore арқылы шифрлап сақтау."]
+]},
+{id:9,t:"№9 SQLite",title:"Дәріс №9 — SQLite деректер базасы",
+key:["SQLite — сервері жоқ, құрылғыдағы файлда сақталатын ендірілген реляциялық ДҚБЖ; интернетсіз жұмыс істейді.","Типтер: INTEGER, TEXT, REAL, BLOB, NULL.","CRUD: Create=INSERT, Read=SELECT, Update=UPDATE, Delete=DELETE.","WHERE ұмытсаң — UPDATE/DELETE БАРЛЫҚ жазбаға әсер етеді!","SQLiteOpenHelper: onCreate() (алғаш құрылғанда), onUpgrade() (нұсқа артқанда).","ContentValues + insert(); Cursor + rawQuery(), moveToNext(), соңында close().","SharedPreferences — кілт–мән (баптаулар); SQLite — кестелер."],
+cards:[
+["SQLite дегеніміз не?","Серверді бөлек орнатуды талап етпейтін, деректерді құрылғыдағы файлда сақтайтын ендірілген реляциялық ДҚБЖ. Кестелерден тұрады, SQL-ді қолдайды, интернетсіз жұмыс істейді, Android-та жергілікті деректер үшін."],
+["Неге деректер базасы қажет?","Қосымша жабылып қайта ашылғанда ақпарат (тапсырмалар, бағалар, жазбалар) жоғалмауы үшін."],
+["SQLite пен серверлік ДҚ айырмашылығы?","SQLite — құрылғының ішінде, файлда, сервер жоқ, интернетсіз. Құрылғылар арасында автоматты синхрондау жоқ, көп пайдаланушының бір уақытта жазуына шектеу бар.\nСерверлік ДҚ (MySQL, PostgreSQL) — бөлек серверде, көп пайдаланушыға ортақ, желі арқылы."],
+["SQL деректер типтері?","INTEGER — бүтін сан (21); TEXT — мәтін (Айдана); REAL — нақты сан (89.5); BLOB — екілік дерек (сурет байттары); NULL — мәннің жоқтығы."],
+["PRIMARY KEY не үшін қажет? NOT NULL ше?","PRIMARY KEY — жазбаны бірегей анықтайды (id INTEGER PRIMARY KEY AUTOINCREMENT).\nNOT NULL — өріс бос мән қабылдамайды."],
+["CRUD қандай операциялардан тұрады?","C — Create → INSERT\nR — Read → SELECT\nU — Update → UPDATE\nD — Delete → DELETE"],
+["INSERT INTO мысалы?","INSERT INTO Students (name, group_name, age) VALUES ('Айдана','ПИ-24-21',20);\nКестеге жаңа жазба қосады."],
+["SELECT * нені білдіреді?","Кестедегі барлық бағандар мен жазбаларды шығару. SELECT name, age FROM Students WHERE age >= 20; — тек шартқа сай аты мен жасы."],
+["WHERE шартының маңызы?","Қай жазбаларға әсер ететінін шектейді. UPDATE/DELETE-те WHERE ұмытылса — БАРЛЫҚ жазба өзгереді/жойылады."],
+["UPDATE және DELETE айырмашылығы?","UPDATE — бар жазбаның мәнін өзгертеді: UPDATE Students SET age=21 WHERE id=1;\nDELETE — жазбаны жояды: DELETE FROM Students WHERE id=2;"],
+["SQLiteOpenHelper класы не істейді?","ДҚ-ны құруға, ашуға, нұсқасын жаңартуға көмектеседі. Конструктор: super(context,\"students.db\",null,1).\nonCreate(db) — база алғаш құрылғанда (CREATE TABLE).\nonUpgrade(db,old,new) — нұсқа артқанда (миграция)."],
+["Android-та деректерді қалай енгіземіз?","SQLiteDatabase db = helper.getWritableDatabase();\nContentValues v = new ContentValues(); v.put(\"name\",\"Айдана\"); ...\nlong id = db.insert(\"Students\", null, v); db.close();\nContentValues — енгізілетін мәндерді сақтайтын объект."],
+["Cursor дегеніміз не?","Сұраныс нәтижесін жол-жолымен оқуға арналған объект. db.rawQuery(\"SELECT ...\", null); while(cursor.moveToNext()){ cursor.getString(1); cursor.getInt(2); } Соңында cursor.close() міндетті."],
+["SQLite пен SharedPreferences айырмашылығы?","SQLite — кестелік деректер, SQL сұраныстары (студенттер, тапсырыстар).\nSharedPreferences — кілт–мән жұптары, қарапайым баптаулар (тақырып, тіл). Қазір баптауларға DataStore да қолданылады."],
+["SQL Injection-нан қалай қорғанамыз?","Пайдаланушы енгізген мәтінді SQL жолына тікелей қоспай, параметрленген сұраныстарды (? белгісі) қолдану."],
+["Неге SQLite интернетсіз жұмыс істейді?","Себебі ДҚ құрылғының ішіндегі файлда сақталады, серверге жүгінбейді."]
+]},
+{id:10,t:"№10 Желі, API",title:"Дәріс №10 — Желілік өзара әрекеттесу",
+key:["Клиент (Android) → Request → Сервер (API) → ДҚ; Response: күй коды + JSON.","GET=оқу(SELECT), POST=құру(INSERT), PUT=толық/PATCH=жартылай жаңарту(UPDATE), DELETE=жою.","2xx сәтті (200, 201, 204), 3xx бағыттау, 4xx клиент қатесі (400, 401, 403, 404), 5xx сервер (500, 503).","REST: ресурс=URL, әрекет=әдіс, stateless, JSON.","Манифестте INTERNET рұқсаты (normal). Android 9+ http бөгеледі → HTTPS. Эмулятордан компьютерге 10.0.2.2.","Негізгі ағында желі → NetworkOnMainThreadException; ~5 с бос болмаса → ANR.","Retrofit 5 қадам: Модель → API интерфейсі (@GET) → Retrofit объектісі (baseUrl + Gson) → enqueue() → Callback (onResponse/onFailure)."],
+cards:[
+["Клиент-серверлік архитектураның негізгі бөліктері?","Клиент (Android қосымша) — сұраныс жібереді, жауапты экранға шығарады.\nСервер (API) — сұранысты өңдейді, логика.\nДеректер қоры (MySQL, PostgreSQL, MongoDB).\nБайланыс интернет арқылы: Request → Response (200 OK + JSON)."],
+["HTTP сұраныс пен жауаптың құрылымы?","Сұраныс: 1) әдіс + URL, 2) тақырыптар (headers: Host, Accept, Authorization), 3) дене (body) — POST/PUT кезінде.\nЖауап: 1) күй коды, 2) тақырыптар (Content-Type), 3) дене — көбіне JSON."],
+["GET, POST, PUT, PATCH, DELETE айырмашылығы?","GET — оқу (SELECT), денесі жоқ, параметр URL-да (?course=4)\nPOST — құру (INSERT)\nPUT — толық жаңарту (UPDATE)\nPATCH — жартылай жаңарту\nDELETE — жою.\nPOST/PUT/PATCH деректі body-де JSON түрінде жібереді."],
+["404 және 500 күй кодтары нені білдіреді?","404 Not Found — ресурс табылмады (клиент қатесі, 4xx).\n500 Internal Server Error — сервердің ішкі қатесі (5xx)."],
+["Күй кодтарының топтары?","2xx сәтті: 200 OK, 201 Created, 204 No Content\n3xx қайта бағыттау: 301, 304\n4xx клиент қатесі: 400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found\n5xx сервер қатесі: 500, 503 Service Unavailable."],
+["API дегеніміз не? (мейрамхана мысалы)","Қосымшалар арасындағы келісілген өзара әрекет интерфейсі. Клиент — қонақ (тапсырыс береді), API — даяшы (жеткізеді), сервер — ас үй (деректі дайындайды)."],
+["REST дегеніміз не?","Веб-API құрудың ең кең тараған стилі: ресурс = URL (/students/101), әрекет = HTTP әдісі, stateless (әр сұраныс тәуелсіз, сервер клиентті есте сақтамайды), формат — JSON."],
+["Endpoint (URL) құрылымы?","https:// (протокол) + api.example.com (хост) + /v1 (нұсқа) + /students (ресурс) + /101 (id) + ?fields=name (параметр).\nЕреже: ресурс — зат есім, көпше (/students); етістік URL-да емес (/getStudents деп жазбаймыз)."],
+["JSON дегеніміз не?","Жеңіл деректер форматы, адамға да машинаға да түсінікті. { } — объект, [ ] — массив, \"мәтін\" → String, 42 → int/double, true/false → boolean, null → мән жоқ. Gson оны Java объектісіне автоматты түрлендіреді."],
+["INTERNET рұқсаты қалай беріледі?","AndroidManifest.xml-де: <uses-permission android:name=\"android.permission.INTERNET\"/>. Бұл қалыпты (normal) рұқсат — пайдаланушыдан сұралмайды, орнату кезінде беріледі."],
+["Неге желі сұранысын негізгі ағында орындауға болмайды?","Негізгі (UI) ағын бұғатталып, экран қатады. Android NetworkOnMainThreadException лақтырады (3.0-ден). Негізгі ағын ~5 секунд бос болмаса — ANR (Application Not Responding)."],
+["Желімен жұмыс құралдары?","HttpURLConnection — кірістірілген, кітапхана керек емес, бірақ код көп.\nOkHttp — жылдам HTTP клиент, кэш.\nRetrofit — REST клиенті (OkHttp негізінде), интерфейс + аннотация, JSON автоматты.\nVolley — Google, шағын жиі сұраныстарға."],
+["Retrofit-пен жұмыстың 5 қадамы?","1) Модель класы (Student)\n2) API интерфейсі (@GET(\"students\") Call<List<Student>> getStudents();)\n3) Retrofit объектісі: new Retrofit.Builder().baseUrl(\"...\").addConverterFactory(GsonConverterFactory.create()).build()\n4) Сұраныс: enqueue()\n5) Callback: onResponse / onFailure."],
+["enqueue() мен execute() айырмашылығы?","enqueue(callback) — асинхронды, сұраныс фонда, нәтиже негізгі ағынға келеді (Android-та осы).\nexecute() — синхронды, ағынды тоқтатады, негізгі ағында болмайды."],
+["onResponse() мен onFailure() қашан шақырылады?","onResponse — сервер жауап берді (тіпті 404 болса да!) → сондықтан isSuccessful() (200–299) тексереміз.\nonFailure — жауап мүлдем келмеді: интернет жоқ, timeout, JSON қатесі."],
+["baseUrl-дың ерекшелігі?","Міндетті түрде «/» белгісімен аяқталады."],
+["Желімен дұрыс жұмыс ережелері?","Интернетті тексеру (ConnectivityManager), ProgressBar көрсету, timeout орнату, түсінікті қате хабарлары, кэштеу (SQLite), қауіпсіздік (тек HTTPS, API кілттерін кодқа ашық жазбау)."],
+["Repository үлгісі не істейді?","Деректер қайдан алынатынын шешеді: алдымен SQLite кэштегі деректі көрсету → фонда API-ға сұраныс → жаңа деректі SQLite-қа сақтау → экранды жаңарту."]
+]},
+{id:11,t:"№11 Мультимедиа",title:"Дәріс №11 — Камера, дыбыс, құрылғы ресурстары",
+key:["Қалыпты рұқсат (INTERNET, VIBRATE) — манифест жеткілікті; қауіпті (CAMERA, RECORD_AUDIO, READ_MEDIA_IMAGES, орналасу) — Android 6.0 (API 23)-тен орындалу кезінде сұралады.","Алгоритм: манифест → launcher тіркеу → checkSelfPermission() → launch() → бас тартса түсіндіру.","Activity Result API: registerForActivityResult() (ескі startActivityForResult deprecated).","TakePicturePreview → Bitmap (шағын); TakePicture → Uri + FileProvider (толық); PickVisualMedia — рұқсатсыз галерея.","MediaPlayer — ұзақ дыбыс; SoundPool — қысқа эффект; MediaRecorder — микрофон.","stop()-тан кейін prepare() → start(); release() ұмытпа!","Сенсорды onResume-да тіркеп, onPause-да unregisterListener()."],
+cards:[
+["Қалыпты және қауіпті рұқсаттың айырмашылығы?","Қалыпты (normal) — INTERNET, VIBRATE: манифестте жариялау жеткілікті.\nҚауіпті (dangerous) — CAMERA, RECORD_AUDIO, READ_MEDIA_IMAGES, орналасу: Android 6.0 (API 23)-тен бастап орындалу кезінде пайдаланушыдан сұралады."],
+["Қауіпті рұқсатты сұрау алгоритмі?","1) Манифестте жариялау.\n2) Launcher-ді Activity өрісі ретінде тіркеу (registerForActivityResult + RequestPermission).\n3) checkSelfPermission() арқылы тексеру.\n4) Жоқ болса — launch() арқылы жүйелік диалог.\n5) Бас тартса — себебін түсіндіріп, тек сол функцияны өшіру."],
+["Activity Result API startActivityForResult()-тан немен артық?","Ескі startActivityForResult()/onActivityResult() — deprecated. Жаңасында launcher бір рет тіркеледі, launch(кіріс) шақырылады, нәтиже лямбдаға келеді; requestCode мен switch керек емес. registerForActivityResult() Activity құрылғанға дейін (өріс ретінде) тіркеледі, батырма ішінде емес."],
+["Дайын келісімшарттар (ActivityResultContracts)?","TakePicturePreview: Void→Bitmap\nTakePicture: Uri→Boolean\nPickVisualMedia: Request→Uri\nGetContent: MIME→Uri\nRequestPermission: String→Boolean\nRequestMultiplePermissions: String[]→Map"],
+["TakePicturePreview мен TakePicture айырмашылығы?","TakePicturePreview — шағын сурет, Bitmap қайтарады, файл керек емес.\nTakePicture — толық сурет файлға жазылады, Uri береміз (FileProvider арқылы), Boolean қайтарады."],
+["FileProvider не үшін қажет?","Басқа қосымшаға (мысалы, жүйелік камераға) файлды беру үшін қауіпсіз content:// Uri жасайды. Манифестте <provider> ретінде тіркеледі."],
+["Photo Picker неге рұқсат талап етпейді?","Құпиялылық: қосымша бүкіл галереяны оқымайды, тек пайдаланушы таңдаған файлды алады. Сондықтан READ_MEDIA_IMAGES керек емес. PickVisualMedia + ImageOnly/VideoOnly/ImageAndVideo."],
+["CameraX қашан керек?","Өз камера экраны керек болса (QR-сканер, сүзгілер): Preview, ImageCapture, ImageAnalysis. Бұл кезде CAMERA рұқсаты міндетті."],
+["MediaPlayer, SoundPool, MediaRecorder қашан қолданылады?","MediaPlayer — музыка, подкаст (бір ұзақ трек).\nSoundPool — қысқа эффектілер, алдын ала жүктеледі, қатар ойнайды.\nMediaRecorder — микрофоннан жазу (RECORD_AUDIO керек)."],
+["MediaPlayer күйлері? stop()-тан кейін не істейміз?","Idle → Prepared → Started ⇄ Paused → Stopped → End. create() бірден Prepared береді. stop()-тан кейін қайта ойнату үшін алдымен prepare(), содан кейін start(). Рұқсатсыз күйде → IllegalStateException. Соңында release()."],
+["MediaRecorder баптауының реті?","setAudioSource(MIC) → setOutputFormat(MPEG_4) → setAudioEncoder(AAC) → setOutputFile() → prepare() → start(). Аяқтағанда stop() және release()."],
+["Діріл мен фонарь қалай іске қосылады?","getSystemService() арқылы:\nVibrator → vibrate(VibrationEffect.createOneShot(200, DEFAULT_AMPLITUDE)); VIBRATE — қалыпты рұқсат.\nCameraManager → setTorchMode(id, true); фонарьға CAMERA рұқсаты керек емес."],
+["Негізгі сенсорлар?","TYPE_ACCELEROMETER — сілку, еңкею (м/с²); TYPE_GYROSCOPE — айналу; TYPE_LIGHT — жарық; TYPE_PROXIMITY — жақындық (қоңырауда экранды өшіру); TYPE_STEP_COUNTER — қадам. SensorManager арқылы. Тыныш телефонда бір ось ≈ 9,8 м/с²."],
+["Сенсор неге onPause() ішінде тіркеуден шығарылады?","Экран көрінбегенде тыңдау батареяны бекер жұмсайды. onResume()-да registerListener(), onPause()-да unregisterListener()."],
+["Жиі кездесетін қателер (№11)?","release() жоқ → жад ағуы; сенсор тіркеуден шықпаған → батарея; рұқсат тексерілмеген → SecurityException; null тексерілмеген → NullPointerException; барлық рұқсатты бірден сұрау → сенім жоғалады; тек эмуляторда тексеру."]
+]},
+{id:12,t:"№12 Тест, Debug",title:"Дәріс №12 — Тестілеу және жөндеу (Debug, Logcat)",note:1,
+key:["Қате түрлері: синтаксистік (компиляция), орындалу кезіндегі (Exception, crash), логикалық (нәтиже қате).","Logcat — жүйе мен қосымша логтары; деңгейлер: V, D, I, W, E (Log.d(TAG, msg)).","Debug режимі: breakpoint қою → Debug (жәндік белгісі) → Step Over (F8), Step Into (F7), Resume (F9), айнымалыларды бақылау.","Тест пирамидасы: Unit (көп, жылдам, JUnit) → Integration → UI (Espresso, аз).","Unit тест: app/src/test; Instrumented/UI тест: app/src/androidTest (құрылғыда)."],
+cards:[
+["Бағдарламадағы қате түрлері?","1) Синтаксистік — код компиляцияланбайды (нүктелі үтір жоқ, тип қате).\n2) Орындалу кезіндегі (runtime) — Exception, қосымша құлайды (NullPointerException, NumberFormatException).\n3) Логикалық — бағдарлама жұмыс істейді, бірақ нәтиже қате (+ орнына −)."],
+["Жиі кездесетін Exception-дар?","NullPointerException — null объектінің әдісін шақыру (мысалы findViewById id табылмаса).\nNumberFormatException — бос/қате мәтінді санға айналдыру.\nIndexOutOfBoundsException — тізімнен тыс индекс.\nNetworkOnMainThreadException — желі негізгі ағында.\nSecurityException — рұқсат жоқ.\nANR — негізгі ағын ~5 с бұғатталды."],
+["Logcat дегеніміз не?","Android Studio-дағы құрылғы мен қосымшаның логтарын көрсететін терезе. Қосымша құлағанда қате себебі (stack trace) осында шығады. Сүзгі: пакет, деңгей, тег бойынша."],
+["Log класының деңгейлері?","Log.v — Verbose (ең толық)\nLog.d — Debug (жөндеу ақпараты)\nLog.i — Info (ақпарат)\nLog.w — Warning (ескерту)\nLog.e — Error (қате)\nМысал: Log.d(\"MainActivity\", \"age = \" + age);"],
+["Debug режимінде қалай жұмыс істейміз?","1) Код жолының сол жағын басып breakpoint қою.\n2) Debug батырмасымен (жәндік) іске қосу.\n3) Орындау breakpoint-те тоқтайды → Variables терезесінде айнымалылар мәні көрінеді.\n4) Step Over (F8) — келесі жол; Step Into (F7) — әдіс ішіне кіру; Step Out — әдістен шығу; Resume (F9) — келесі breakpoint-ке дейін.\nEvaluate Expression — өрнекті тексеру."],
+["Тестілеу деген не және неге керек?","Қосымшаның талаптарға сай дұрыс жұмыс істейтінін тексеру процесі. Қателерді пайдаланушыға жеткенге дейін табу, сапаны арттыру, өзгерістен кейін ештеңе бұзылмағанына көз жеткізу (регрессия)."],
+["Тест түрлері (тест пирамидасы)?","Unit тест — жеке әдіс/класс, жылдам, JVM-де (JUnit), app/src/test. Ең көп болуы керек.\nIntegration тест — бірнеше модульдің бірге жұмысы.\nUI (instrumented) тест — құрылғыда интерфейсті тексеру (Espresso), app/src/androidTest. Ең аз, баяу."],
+["JUnit unit тест мысалы?","@Test\npublic void add_isCorrect() {\n  assertEquals(12, 5 + 7);\n}\nassertEquals(күтілетін, нақты); assertTrue(...); assertNotNull(...)."],
+["Espresso не үшін?","UI тестілеу кітапханасы: onView(withId(R.id.btn)).perform(click()); onView(withId(R.id.result)).check(matches(withText(\"12\")));"],
+["Қолмен тестілеу принциптері?","Дұрыс енгізу, қате енгізу (бос өріс, әріп орнына сан), шекаралық мәндер (0, 120), экранды бұру, интернетсіз режим, әртүрлі экран өлшемдері, нақты құрылғыда тексеру."]
+]},
+{id:13,t:"№13 Адаптивті UI",title:"Дәріс №13 — UX/UI, адаптивті интерфейс",
+key:["UX — тәжірибе (оңай ма, түсінікті ме); UI — көрініс (түс, шрифт, батырма).","6 принцип: айқындық, тұтастық, кері байланыс, иерархия, қатеден сақтау, таныс үлгілер. Фиттс заңы.","Material Design 3: түс рөлдері, Dynamic Color (Android 12+), типография, 4/8dp тор.","px = dp × (dpi ÷ 160); 48dp xxhdpi-да = 144px.","Window size class: Compact <600, Medium 600–840, Expanded ≥840 dp (терезе еніне қарай!).","Квалификаторлар: sw600dp, w840dp, land/port, night, kk/ru/en.","Қолжетімділік: 48×48dp, контраст 4.5:1, contentDescription. Бұрғанда Activity қайта құрылады → ViewModel."],
+cards:[
+["UX пен UI айырмашылығы?","UX (User Experience) — қосымшаны қолдану қаншалықты оңай, түсінікті, пайдалы. Құралдары: зерттеу, persona, user flow, wireframe, прототип.\nUI (User Interface) — экранда көрінетін бөлік: түс, шрифт, батырма, иконка. Құралдары: Figma, XML, Compose.\nМысал: әдемі батырма экран түбінде жасырылса — жақсы UI, нашар UX."],
+["Жақсы интерфейстің алты принципі?","Айқындық, Тұтастық, Кері байланыс (ripple, прогресс, Snackbar), Иерархия, Қатеден сақтау (тексеру, растау, Undo), Таныс үлгілер (жүйелік «Артқа»)."],
+["Фиттс заңы деген не?","Нысана үлкен әрі жақын болған сайын, оны басу тезірек. Жиі батырманы бас бармақ жететін аймаққа қою керек."],
+["Material Design 3 негіздері?","Түс рөлдері (primary, secondary, tertiary, surface, error), Dynamic Color (Android 12+, тұсқағаздан), типография (Display, Headline, Title, Body, Label), 4dp/8dp кеңістік торы, пішіндер, компоненттер (Top app bar, FAB, Navigation bar/rail/drawer, Card, Chip, Dialog), қараңғы тақырып (values-night)."],
+["px, dp, sp айырмашылығы? Формула?","px — физикалық пиксель (макетте қолданбаймыз).\ndp — 160 dpi экрандағы 1 px; өлшемдер үшін.\nsp — dp сияқты, бірақ шрифт масштабын ескереді; тек мәтінге.\npx = dp × (dpi ÷ 160). Мысал: 48dp xxhdpi (480 dpi, ×3) = 144px."],
+["Window size classes деген не?","Терезе еніне қарай класс: Compact (<600dp, телефон), Medium (600–840dp), Expanded (≥840dp). Құрылғы түріне емес, терезе еніне байланысты (split-screen планшет Compact болуы мүмкін)."],
+["Ресурс квалификаторлары?","Android конфигурацияға сай ресурсты өзі таңдайды:\nsw600dp — ең кіші ені ≥600dp (бұрғанда өзгермейді)\nw840dp — ағымдағы ені ≥840dp\nland/port — бағдар\nnight — қараңғы тақырып\nkk, ru, en — тіл."],
+["ConstraintLayout-та икемді макет құралдары?","0dp (match constraints), layout_constraintDimensionRatio (16:9), Guideline (пайызбен бөлу), Chain, Barrier. Қатаң бекітілген еннен аулақ болу; сыймаса ScrollView."],
+["Compose-та адаптивті экран?","currentWindowAdaptiveInfo().windowSizeClass арқылы терезе класын алу. NavigationSuiteScaffold — bar/rail/drawer-ді өзі таңдайды. ListDetailPaneScaffold — тізім/толық ақпарат. LazyVerticalGrid(GridCells.Adaptive(160.dp))."],
+["Интерфейсті оңтайландыру жолдары?","60 Гц-та кадрға 16,7 мс (120 Гц — 8,3 мс). Иерархияны жазық ету (бір ConstraintLayout), overdraw азайту, RecyclerView+DiffUtil / LazyColumn, ауыр жұмыс фонда (корутиналар), суретті өлшемге сай жүктеу (Coil, Glide). Құралдар: Layout Inspector, Profiler."],
+["Қолжетімділік (Accessibility) талаптары?","Басылатын аймақ ≥ 48×48dp; контраст ≥ 4,5:1 (ірі мәтінге 3:1); шрифт 200% (Android 14) → мәтін sp-да; contentDescription (TalkBack); қатені тек түспен емес, мәтінмен де көрсету."],
+["Экранды бұрғанда не болады? Деректі қалай сақтаймыз?","Конфигурация өзгерісінде Activity қайта құрылады → енгізілген дерек жоғалуы мүмкін. ViewModel — деректерді сақтайды; rememberSaveable / onSaveInstanceState — шағын UI күйі үшін."],
+["Android 16 (API 36) өзгерісі?","targetSdk 36 болса, ені 600dp-тан асатын экрандарда screenOrientation, resizeableActivity=\"false\", min/maxAspectRatio шектеулері елемейді → қосымша кез келген өлшемге бейімделуі тиіс."]
+]},
+{id:14,t:"№14 Оңтайландыру, жариялау",title:"Дәріс №14 — Оңтайландыру, қауіпсіздік, APK/AAB, Google Play",note:1,
+key:["Өнімділік: ауыр жұмыс фонда, жазық layout, RecyclerView, жад ағуын болдырмау (release, unregister), суретті өлшемге сай жүктеу.","R8/ProGuard: minifyEnabled true — кодты кішірейтеді, обфускациялайды, қолданылмайтын кодты алып тастайды; shrinkResources — ресурстарды.","APK — орнатылатын файл; AAB (Android App Bundle) — Google Play-ге жүктелетін формат (2021-ден міндетті), Play әр құрылғыға оңтайлы APK жасайды.","Release нұсқасы кілтпен (keystore, .jks) қол қойылады: Build → Generate Signed Bundle / APK.","Жариялау: Google Play Console (бір реттік $25) → қосымша құру → ақпарат, скриншоттар, құпиялылық саясаты → AAB жүктеу → тест (internal/closed) → модерация → жариялау.","versionCode (бүтін сан, әр жаңартуда өседі) ≠ versionName (\"1.0.1\", пайдаланушыға көрінеді)."],
+cards:[
+["Қосымша өнімділігін қалай арттырамыз?","• Ауыр есептеу мен желіні негізгі ағыннан тыс орындау (ANR болмас үшін).\n• Layout иерархиясын жазық ету (ConstraintLayout), overdraw азайту.\n• Тізімдерге RecyclerView / LazyColumn.\n• Суреттерді өлшемге сай жүктеу (Glide, Coil), VectorDrawable.\n• Жад ағуын болдырмау: MediaPlayer release, сенсор unregister, Cursor close.\n• Batareяны үнемдеу: фондық жұмысты азайту (WorkManager).\n• Құралдар: Android Profiler (CPU, Memory, Network, Energy), Layout Inspector, LeakCanary."],
+["Жад ағуы (memory leak) деген не?","Қажет емес объект жадта қалып, сборщик мусора оны тазалай алмайтын жағдай. Мысалы, жабылған Activity-ге static сілтеме, release() жасалмаған MediaPlayer. Нәтижесі — OutOfMemoryError, баяулау."],
+["Қосымша қауіпсіздігінің негізгі ережелері?","• Тек HTTPS.\n• API кілттері мен құпияларды кодқа ашық жазбау.\n• Құпия деректерді шифрлау (EncryptedSharedPreferences, Keystore).\n• SQL Injection-нан қорғану (параметрленген сұраныс).\n• Тек қажет рұқсаттарды, қажет сәтте сұрау.\n• Компоненттерді exported=false ету (қажет болмаса).\n• Кодты R8/ProGuard арқылы обфускациялау.\n• Енгізілген деректерді тексеру (validation)."],
+["R8/ProGuard не істейді?","Release жинағында: 1) Shrinking — қолданылмайтын класс/әдістерді алып тастайды, 2) Obfuscation — атауларды қысқа мағынасыз етіп өзгертеді (кері инженерияны қиындатады), 3) Optimization. build.gradle: minifyEnabled true, shrinkResources true."],
+["APK мен AAB айырмашылығы?","APK (Android Package) — құрылғыға тікелей орнатылатын файл, барлық ресурстар бір файлда.\nAAB (Android App Bundle) — Google Play-ге жүктелетін жариялау форматы; Play одан әр құрылғыға (экран тығыздығы, тіл, процессор) лайық кішкене APK жасайды → қосымша көлемі азаяды. 2021 жылдан жаңа қосымшалар үшін міндетті."],
+["Debug пен Release нұсқаларының айырмашылығы?","Debug — әзірлеу кезінде, debug кілтімен автоматты қол қойылады, жөндеуге болады, оңтайландырылмаған.\nRelease — жариялауға, өз кілтіңмен (keystore) қол қойылады, R8 арқылы кішірейтіледі, debuggable=false."],
+["Қол қойылған (signed) APK/AAB қалай құрылады?","Android Studio: Build → Generate Signed Bundle / APK → Android App Bundle (немесе APK) → keystore (.jks) файлын құру/таңдау (пароль, alias) → release → Finish. Keystore-ды жоғалтпау керек — онсыз қосымшаны жаңарту мүмкін емес (Play App Signing көмектеседі)."],
+["versionCode және versionName?","versionCode — бүтін сан, әр жаңартуда міндетті түрде өседі (Play салыстыру үшін).\nversionName — пайдаланушыға көрінетін нұсқа мәтіні (\"1.2.0\").\nbuild.gradle → defaultConfig ішінде."],
+["Google Play-ге жариялау кезеңдері?","1) Google Play Console аккаунтын тіркеу (бір реттік $25).\n2) Жаңа қосымша құру: атауы, тілі, тегін/ақылы.\n3) Store listing: сипаттама, иконка (512×512), скриншоттар, feature graphic.\n4) Құпиялылық саясаты (Privacy Policy), контент рейтингі, мақсатты аудитория, Data safety.\n5) Signed AAB жүктеу.\n6) Тестілеу: internal / closed / open testing.\n7) Модерацияға жіберу → тексеруден кейін Production-да жариялау.\n8) Жаңарту: versionCode-ты арттырып, жаңа AAB."],
+["targetSdkVersion мен minSdkVersion?","minSdk — қосымша орнатылатын ең төменгі Android нұсқасы.\ntargetSdk — қосымша тексеріліп, бағытталған нұсқа; Google Play жаңа (соңғы) API-ға жуық targetSdk талап етеді."]
+]},
+{id:15,t:"№15 Толық цикл",title:"Дәріс №15 — Android қосымшасын әзірлеудің толық циклі",note:1,
+key:["Толық цикл: Талдау/идея → Жобалау (UX/UI) → Бағдарламалау → Тестілеу → Оңтайландыру → Жариялау → Қолдау/жаңарту.","Жобалау: талаптар, persona, user flow, wireframe → прототип (Figma), архитектура (MVVM), ДҚ құрылымы.","Бағдарламалау: Android Studio, Java/Kotlin, XML/Compose, Git арқылы нұсқа басқару.","Тестілеу: Unit (JUnit), UI (Espresso), Logcat, Debug, нақты құрылғылар.","Оңтайландыру: Profiler, R8. Жариялау: signed AAB → Google Play Console.","Әр кезең алдыңғы дәрістерге сәйкес келеді — қорытынды дәріс!"],
+cards:[
+["Android қосымшасын әзірлеудің толық циклі қандай кезеңдерден тұрады?","1) Идея және талдау — мәселе, мақсатты аудитория, талаптар.\n2) Жобалау — UX/UI (wireframe, прототип), архитектура, деректер құрылымы.\n3) Бағдарламалау — интерфейс (XML/Compose), логика (Java/Kotlin), деректер (SQLite, API).\n4) Тестілеу — unit, UI, қолмен тексеру, жөндеу.\n5) Оңтайландыру — өнімділік, қауіпсіздік, көлем.\n6) Жариялау — signed AAB, Google Play.\n7) Қолдау — пікірлер, қате түзету, жаңарту."],
+["Талдау кезеңінде не анықталады?","Қосымша қандай мәселені шешеді, кім қолданады (persona), функционалдық талаптар (не істейді) және функционалдық емес талаптар (жылдамдық, қауіпсіздік, қолдау көрсетілетін Android нұсқалары), бәсекелестер."],
+["Жобалау кезеңінің нәтижелері?","User flow (пайдаланушы жолы), wireframe (экран қаңқасы), интерактивті прототип (Figma), дизайн жүйесі (Material Design 3), архитектура (Activity/ViewModel/Repository), ДҚ кестелері, API endpoint-тері."],
+["MVVM архитектурасы деген не?","Model — деректер (Repository, SQLite, API).\nView — интерфейс (Activity/Fragment, XML).\nViewModel — View мен Model арасындағы логика, деректерді сақтайды (бұрғанда жоғалмайды), LiveData/StateFlow арқылы View-ге хабарлайды.\nАртықшылығы: кодты бөлу, тестілеу оңай."],
+["Бағдарламалау кезеңінде қандай технологиялар қолданылады?","Android Studio, Java/Kotlin, XML layout немесе Jetpack Compose, Gradle (тәуелділіктер), SQLite/Room, SharedPreferences, Retrofit (желі), Git/GitHub (нұсқа басқару)."],
+["Git не үшін керек?","Кодтың нұсқаларын басқару: өзгерістер тарихы (commit), командамен бірге жұмыс (branch, merge), қате болса алдыңғы нұсқаға қайту, GitHub-та сақтау."],
+["Тестілеу кезеңінде не істейміз?","Unit тесттер (JUnit), UI тесттер (Espresso), Logcat пен Debug арқылы қате іздеу, әртүрлі құрылғы/экран/Android нұсқаларында тексеру, шекаралық мәндер, интернетсіз режим, бета-тестілеу (closed testing)."],
+["Оңтайландыру кезеңінде не тексеріледі?","Жылдамдық (ANR жоқ, кадр 16 мс), жад (ағу жоқ), батарея, қосымша көлемі (R8, AAB, векторлық суреттер), қауіпсіздік (HTTPS, шифрлау, рұқсаттар), қолжетімділік."],
+["Жариялаудан кейінгі қолдау кезеңі?","Пайдаланушы пікірлері мен рейтингті бақылау, crash есептері (Play Console / Firebase Crashlytics), қателерді түзету, жаңа функциялар, жаңа Android нұсқаларына бейімдеу, versionCode-ты арттырып жаңарту шығару."],
+["Курс тақырыптары циклдің қай кезеңіне сәйкес?","Жобалау: №1, №13 (UX/UI). Интерфейс: №3, №4, №5. Логика: №6, №7. Архитектура: №2. Деректер: №8, №9. Желі: №10. Құрылғы мүмкіндіктері: №11. Тестілеу: №12. Оңтайландыру және жариялау: №14."]
+]}
+];
+
+const QUIZ = [
+["Android архитектурасының ең төменгі деңгейі?",["Application Framework","Linux Kernel","Android Runtime","Қосымшалар"],1,"Linux Kernel — жад, процесс, драйвер, қауіпсіздік."],
+["Google Android Inc.-ті қай жылы сатып алды?",["2003","2005","2007","2008"],1,"2003 құрылды, 2005 Google сатып алды."],
+["Бір кодпен Android және iOS-қа қосымша жасау технологиясы:",["Native","Flutter","SQLite","Gradle"],1,"Flutter, React Native — кроссплатформалық."],
+["Қосымша туралы негізгі конфигурация қай файлда?",["activity_main.xml","strings.xml","AndroidManifest.xml","build.gradle"],2,"Manifest — рұқсаттар, Activity, қосымша атауы."],
+["Activity алғаш құрылғанда қай әдіс орындалады?",["onStart()","onResume()","onCreate()","onRestart()"],2,"onCreate() — layout қосылады, View-тер байланысады."],
+["Тоқтаған Activity қайта ашылғанда шақырылатын әдіс:",["onRestart()","onCreate()","onDestroy()","onPause()"],0,"onRestart() → onStart() → onResume()."],
+["Қай XML layout экран болатынын көрсететін әдіс:",["findViewById()","setContentView()","setText()","inflate()"],1,"setContentView(R.layout.activity_main)."],
+["EditText-тегі мәтінді нақты санға айналдыру:",["Integer.toString()","String.valueOf()","Float.parseFloat()","setText()"],2,"Float.parseFloat(et.getText().toString())."],
+["Мәтін өлшеміне қолданылатын бірлік:",["dp","px","sp","pt"],2,"sp — пайдаланушының шрифт баптауын ескереді."],
+["Элемент шеті мен оның ішіндегі мазмұн арасындағы аралық:",["margin","padding","gravity","weight"],1,"Padding — ішкі; margin — сыртқы."],
+["Басқа View-терді қамтып орналастыратын класс:",["TextView","ViewGroup","Button","ImageView"],1,"LinearLayout, ConstraintLayout — ViewGroup."],
+["Элементтерді қабаттап көрсететін layout:",["LinearLayout","FrameLayout","ScrollView","RadioGroup"],1,"FrameLayout — қабаттау."],
+["ScrollView-дің неше тікелей баласы болады?",["0","1","2","Шексіз"],1,"Бір тікелей бала (мысалы, LinearLayout)."],
+["Бірнеше тәуелсіз нұсқаны таңдауға арналған элемент:",["RadioButton","CheckBox","Switch","SeekBar"],1,"CheckBox — бірнеше; RadioGroup — біреу."],
+["RadioGroup-та ештеңе таңдалмаса getCheckedRadioButtonId() қайтарады:",["0","null","View.NO_ID","-100"],2,"View.NO_ID (-1)."],
+["Пайдаланушы мәнді тікелей өзгерте АЛМАЙТЫН элемент:",["SeekBar","ProgressBar","Switch","EditText"],1,"ProgressBar тек барысты көрсетеді."],
+["textPassword inputType деректі шифрлай ма?",["Иә, толық","Жоқ, тек экранда жасырады","Тек серверде","Тек SQLite-та"],1,"Тек таңбаларды жасырады."],
+["OnLongClickListener-де true қайтару нені білдіреді?",["Оқиға өңделді","Қате болды","Click те шақырылсын","Ештеңе"],0,"true — оқиға тұтынылды."],
+["Саусақ экранға тигендегі MotionEvent әрекеті:",["ACTION_UP","ACTION_MOVE","ACTION_DOWN","ACTION_CLICK"],2,"DOWN — тиді, MOVE — жылжыды, UP — жіберілді."],
+["Мәтін әр өзгергенде әрекет жасау үшін:",["OnClickListener","TextWatcher","OnTouchListener","SensorManager"],1,"addTextChangedListener(new TextWatcher(){...})."],
+["Әрекет батырмасы бар хабарлама:",["Toast","Snackbar","Log","Dialog емес ештеңе"],1,"Snackbar — төменде, action батырмасы болады."],
+["SQLite-та бүтін сан типі:",["TEXT","REAL","INTEGER","BLOB"],2,"INTEGER — бүтін; REAL — нақты; BLOB — екілік."],
+["CRUD-тағы R әрпі SQL-де:",["INSERT","SELECT","UPDATE","DELETE"],1,"Read → SELECT."],
+["DELETE FROM Students; (WHERE-сіз) не істейді?",["Ештеңе","Бірінші жазбаны жояды","Барлық жазбаларды жояды","Кестені жояды"],2,"WHERE болмаса — барлық жазба жойылады."],
+["SQLiteOpenHelper-де база нұсқасы артқанда шақырылатын әдіс:",["onCreate()","onUpgrade()","onOpen()","onDestroy()"],1,"onUpgrade(db, oldVersion, newVersion)."],
+["Енгізілетін мәндерді сақтайтын объект:",["Cursor","ContentValues","Bundle","Intent"],1,"ContentValues.put(\"name\",...) → db.insert()."],
+["Сұраныс нәтижесін жол-жолымен оқитын объект:",["Cursor","ContentValues","JSON","Retrofit"],0,"Cursor.moveToNext(); соңында close()."],
+["Тақырып, тіл сияқты қарапайым баптауларды сақтауға ең қолайлы:",["SQLite","SharedPreferences","Retrofit","MediaPlayer"],1,"Кілт–мән жұптары."],
+["Жаңа ресурс құрғанда (POST) сервер жиі қайтаратын код:",["200","201","404","500"],1,"201 Created."],
+["401 коды нені білдіреді?",["Табылмады","Кіру (авторизация) қажет","Сервер қатесі","Сәтті"],1,"401 Unauthorized."],
+["Деректі серверден оқу үшін HTTP әдісі:",["POST","PUT","GET","DELETE"],2,"GET ↔ SELECT; денесі жоқ."],
+["Эмулятордан компьютердегі серверге жүгіну мекенжайы:",["localhost","127.0.0.1","10.0.2.2","192.168.0.1"],2,"Эмуляторда localhost — эмулятордың өзі."],
+["Желі сұранысы негізгі ағында жіберілсе:",["ANR бірден","NetworkOnMainThreadException","SecurityException","Ештеңе болмайды"],1,"Android 3.0-ден бастап exception."],
+["Retrofit-те асинхронды сұраныс әдісі:",["execute()","enqueue()","run()","start()"],1,"enqueue(callback) — фонда, нәтиже UI ағынға."],
+["Сервер 404 қайтарса Retrofit-те қай әдіс шақырылады?",["onFailure()","onResponse()","Екеуі де","Ешқайсысы"],1,"Жауап келді → onResponse; isSuccessful() false болады."],
+["JSON-ды Java объектісіне айналдыратын кітапхана:",["Gson","SQLite","CameraX","Glide"],0,"GsonConverterFactory.create()."],
+["INTERNET рұқсаты қандай түрге жатады?",["Қауіпті","Қалыпты (normal)","Арнайы","Жүйелік"],1,"Пайдаланушыдан сұралмайды."],
+["Қауіпті рұқсаттар қай нұсқадан бастап орындалу кезінде сұралады?",["Android 4.4","Android 6.0 (API 23)","Android 9","Android 13"],1,"API 23 — runtime permissions."],
+["Галереядан рұқсатсыз сурет таңдау келісімшарты:",["TakePicture","PickVisualMedia","RequestPermission","READ_MEDIA_IMAGES"],1,"Photo Picker — тек таңдалған файл."],
+["Басқа қосымшаға файлды қауіпсіз content:// Uri арқылы беру:",["FileProvider","SensorManager","Vibrator","ContentValues"],0,"<provider> манифестте тіркеледі."],
+["MediaPlayer-де stop()-тан кейін қайта ойнату:",["бірден start()","prepare(), содан кейін start()","release(), содан кейін start()","pause()"],1,"Stopped → Prepared → Started."],
+["Қысқа «сырт» дыбысына ең қолайлы класс:",["MediaPlayer","SoundPool","MediaRecorder","AudioTrack"],1,"Алдын ала жүктеп, кідіріссіз ойнатады."],
+["Микрофоннан жазу үшін рұқсат:",["INTERNET","VIBRATE","RECORD_AUDIO","CAMERA"],2,"RECORD_AUDIO — қауіпті."],
+["Сенсор тыңдаушысын тіркеуден шығару орны:",["onCreate()","onPause()","onSensorChanged()","onDestroy() ғана"],1,"Батареяны үнемдеу үшін."],
+["Фонарьды қосу үшін CAMERA рұқсаты керек пе?",["Иә","Жоқ","Тек Android 13-те","Тек эмуляторда"],1,"CameraManager.setTorchMode() — рұқсатсыз."],
+["48dp батырма xxhdpi (×3) экранда неше px?",["48","96","144","192"],2,"px = dp × (dpi/160) = 48×3."],
+["Expanded window size class қай еннен басталады?",["600dp","840dp","1200dp","480dp"],1,"Compact <600, Medium 600–840, Expanded ≥840."],
+["Экран бұрылғанда деректерді сақтайтын компонент:",["ViewModel","Toast","Cursor","Gson"],0,"ViewModel конфигурация өзгерісінен аман қалады."],
+["Басылатын элементтің ең кіші ұсынылатын өлшемі:",["24×24 dp","32×32 dp","48×48 dp","64×64 dp"],2,"Қолжетімділік талабы."],
+["Қараңғы тақырыпқа арналған ресурс квалификаторы:",["land","night","sw600dp","kk"],1,"values-night."],
+["UI-сыз фонда музыка ойнататын компонент:",["Activity","Service","Content Provider","Fragment"],1,"Service — интерфейссіз фондық жұмыс."],
+["«Батарея заряды аз» хабарына жауап беретін компонент:",["Broadcast Receiver","Service","Activity","ViewModel"],0,"onReceive(Context, Intent)."],
+["Контактілер деректерін басқа қосымшаларға беретін компонент:",["Service","Content Provider","Intent","Bundle"],1,"content:// URI + ContentResolver."],
+["Android-тың 4 негізгі компонентіне жатпайтыны:",["Activity","Service","Fragment","Broadcast Receiver"],2,"4 компонент: Activity, Service, Broadcast Receiver, Content Provider."],
+["Нақты класс көрсетілген Intent:",["Implicit","Explicit","Broadcast","Pending"],1,"new Intent(this, SecondActivity.class)."],
+["Басқа экранға дерек жіберу әдісі:",["putExtra()","setText()","getExtra()","findViewById()"],0,"intent.putExtra(\"key\", value); қабылдау: getIntent().getStringExtra()."],
+["Ағымдағы Activity-ді жабатын әдіс:",["stop()","finish()","close()","onDestroy() шақыру"],1,"finish() → алдыңғы экранға оралады."],
+["Activity толық көрінбей қалғанда шақырылатын әдіс:",["onPause()","onStop()","onResume()","onStart()"],1,"onPause — жартылай, onStop — толық."],
+["Браузерде сайт ашу үшін Intent әрекеті:",["ACTION_DIAL","ACTION_VIEW","ACTION_SEND","ACTION_MAIN"],1,"Implicit: ACTION_VIEW + Uri."],
+["SharedPreferences деректі қандай түрде сақтайды?",["Кесте","Кілт–мән","JSON сервер","Бинарлы BLOB"],1,"Кілт–мән жұптары (XML файлда)."],
+["SharedPreferences-те асинхронды сақтау әдісі:",["commit()","apply()","save()","flush()"],1,"apply() — асинхронды; commit() — синхронды, boolean."],
+["Файлға тек осы қосымша қол жеткізетін режим:",["MODE_PUBLIC","MODE_PRIVATE","MODE_APPEND","MODE_WORLD"],1,"MODE_PRIVATE — әдепкі."],
+["Ішкі файлға жазу үшін:",["openFileOutput()","openFileInput()","getSharedPreferences()","rawQuery()"],0,"openFileInput() — оқу үшін."],
+["Ең толық емес, ҚАТЕ деңгейіндегі лог:",["Log.d","Log.i","Log.e","Log.v"],2,"V, D, I, W, E — Error ең маңызды."],
+["Debug-та әдіс ішіне кіру командасы:",["Step Over","Step Into","Resume","Stop"],1,"Step Into (F7); Step Over (F8) — келесі жол."],
+["Unit тесттерге арналған кітапхана:",["Espresso","JUnit","Retrofit","Gson"],1,"JUnit — unit; Espresso — UI."],
+["Бағдарлама жұмыс істейді, бірақ нәтиже қате — бұл:",["Синтаксистік қате","Логикалық қате","Runtime crash","Компиляция қатесі"],1,"Логикалық қатені debug/тест арқылы табамыз."],
+["Google Play-ге жүктелетін заманауи формат:",["APK","AAB","JAR","EXE"],1,"Android App Bundle — 2021-ден міндетті."],
+["Кодты кішірейтіп, обфускациялайтын құрал:",["Logcat","R8 / ProGuard","Gradle Sync","Espresso"],1,"minifyEnabled true."],
+["Әр жаңартуда міндетті түрде өсетін мән:",["versionName","versionCode","minSdk","applicationId"],1,"versionCode — бүтін сан."],
+["Release қосымшаға қол қою үшін не керек?",["Keystore (.jks)","Logcat","SQLite","Manifest рұқсаты"],0,"Build → Generate Signed Bundle / APK."],
+["Конфигурация өзгерісінде деректерді сақтайтын MVVM бөлігі:",["View","Model","ViewModel","Activity"],2,"ViewModel бұрғанда жоғалмайды."],
+["Әзірлеу циклінің дұрыс реті:",["Код → Жобалау → Тест → Жариялау","Талдау → Жобалау → Код → Тест → Жариялау","Тест → Код → Жариялау","Жариялау → Тест → Код"],1,"Соңынан қолдау/жаңарту кезеңі."]
+];
+
+const nav=document.getElementById('nav'), main=document.getElementById('main');
+let known={};
+try{known=JSON.parse(localStorage.getItem('andro_known')||'{}')}catch(e){}
+function save(){try{localStorage.setItem('andro_known',JSON.stringify(known))}catch(e){}}
+const tabs=[...L.map(l=>({k:'l'+l.id,t:l.t})),{k:'quiz',t:'🎯 Тест'},{k:'plan',t:'📋 Жоспар'}];
+function renderNav(cur){nav.innerHTML='';tabs.forEach(tb=>{const b=document.createElement('button');b.textContent=tb.t;if(tb.k===cur)b.className='on';b.onclick=()=>show(tb.k);nav.appendChild(b)})}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function show(k){renderNav(k);window.scrollTo(0,0);
+  if(k==='quiz')return quiz(); if(k==='plan')return plan();
+  const l=L.find(x=>'l'+x.id===k);
+  const kc=l.cards.filter((c,i)=>known[l.id+'_'+i]).length;
+  let h=`<div class="box"><h2>${l.title}</h2>${l.note?'<p class="muted">ℹ️ Бұл лекцияның файлы папкада жоқ. Мазмұны тақырыбы бойынша стандартты Android материалынан құрастырылды, сондықтан мұғалімнің слайдтарымен сәл айырмашылығы болуы мүмкін.</p>':''}<div class="key"><b>⚡ Міндетті түрде есте сақта:</b><ul>${l.key.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>
+  <div class="progress"><div style="width:${kc/l.cards.length*100}%"></div></div><span class="muted">Білемін: ${kc} / ${l.cards.length}</span>
+  <div class="tools"><button class="btn sec" onclick="toggleAll(true)">Барлығын ашу</button><button class="btn sec" onclick="toggleAll(false)">Барлығын жабу</button><button class="btn sec" onclick="onlyUnknown()">Тек білмейтіндерім</button></div></div>`;
+  l.cards.forEach((c,i)=>{const id=l.id+'_'+i;h+=`<div class="card ${known[id]?'known':''}" data-id="${id}"><div class="q" onclick="this.parentNode.classList.toggle('open')"><span class="n">${i+1}.</span><span>${esc(c[0])}</span></div><div class="a">${esc(c[1])}<div class="mark"><button onclick="mk('${id}',1,'${k}')">✅ Білемін</button><button onclick="mk('${id}',0,'${k}')">🔁 Қайталау керек</button></div></div></div>`});
+  main.innerHTML=h;}
+function mk(id,v,k){if(v)known[id]=1;else delete known[id];save();const el=document.querySelector(`[data-id="${id}"]`);el.classList.toggle('known',!!v);el.classList.remove('open');
+  const l=L.find(x=>'l'+x.id===k);const kc=l.cards.filter((c,i)=>known[l.id+'_'+i]).length;document.querySelector('.progress div').style.width=kc/l.cards.length*100+'%';document.querySelector('.box .muted').textContent=`Білемін: ${kc} / ${l.cards.length}`}
+function toggleAll(o){document.querySelectorAll('.card').forEach(c=>{c.style.display='';c.classList.toggle('open',o)})}
+function onlyUnknown(){document.querySelectorAll('.card').forEach(c=>c.style.display=c.classList.contains('known')?'none':'')}
+let qs,qi,qok;
+function quiz(){qs=QUIZ.map(x=>x).sort(()=>Math.random()-.5).slice(0,20);qi=0;qok=0;qstep()}
+function qstep(){if(qi>=qs.length){main.innerHTML=`<div class="box" style="text-align:center"><div class="score">${qok} / ${qs.length}</div><p>${qok>=17?'Керемет! Дайынсың 💪':qok>=12?'Жаман емес, қате жіберген тақырыптарды қайтала.':'Карточкаларды тағы бір рет қарап шық, сосын қайта тапсыр.'}</p><button class="btn" onclick="quiz()">Жаңа тест (20 сұрақ)</button></div>`;return}
+  const [q,o,a,e]=qs[qi];
+  main.innerHTML=`<div class="box"><span class="muted">Сұрақ ${qi+1} / ${qs.length} · Дұрыс: ${qok}</span><div class="progress"><div style="width:${qi/qs.length*100}%"></div></div><h2>${esc(q)}</h2>${o.map((x,i)=>`<button class="opt" data-i="${i}">${String.fromCharCode(65+i)}) ${esc(x)}</button>`).join('')}<div id="ex"></div></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(document.getElementById('ex').innerHTML)return;const i=+b.dataset.i;if(i===a)qok++;
+    document.querySelectorAll('.opt').forEach(x=>{if(+x.dataset.i===a)x.classList.add('ok');else if(x===b)x.classList.add('no')});
+    document.getElementById('ex').innerHTML=`<p class="exp">${i===a?'✅ Дұрыс!':'❌ Қате.'} ${esc(e)}</p><button class="btn" onclick="qi++;qstep()">Келесі →</button>`})}
+function plan(){main.innerHTML=`<div class="box"><h2>Бүгін кешке оқу жоспары (~3–4 сағат)</h2>
+<ol>
+<li><b>№1, №4, №5</b> (теория, оңай) — «Есте сақта» блоктарын оқы, карточкалардан өт. ~45 мин.</li>
+<li><b>№3, №6</b> — Activity өмірлік циклі мен оқиғалар. Код үзінділерін түсін: <code>findViewById</code>, <code>setOnClickListener</code>, <code>getText().toString()</code>. ~45 мин.</li>
+<li><b>№9 SQLite</b> — CRUD пен SQL командаларын жатқа біл (жиі сұралады!). ~30 мин.</li>
+<li><b>№10 Желі</b> — HTTP әдістері, күй кодтары, Retrofit 5 қадамы. ~40 мин.</li>
+<li><b>№11, №13</b> — рұқсаттар, MediaPlayer, dp/sp/px, window size classes. ~40 мин.</li>
+<li><b>🎯 Тест</b> — 2–3 рет тапсыр (әр жолы басқа 20 сұрақ). 17+ болса — дайынсың.</li>
+<li>Ұйықтар алдында тек «Есте сақта» блоктарын тағы бір қарап шық.</li>
+</ol>
+<p><b>Қосымша:</b> №2 (компоненттер), №7 (Intent), №8 (SharedPreferences), №12 (Debug, тест), №14 (APK/AAB, Google Play), №15 (толық цикл). Әрқайсысына ~15 мин. Ең маңыздысы: 4 компонент, Intent + putExtra, APK пен AAB айырмашылығы.</p>
+<p class="muted">№2, 7, 8, 12, 14, 15 лекциялардың файлдары папкада болмағандықтан, олар тақырыптары бойынша құрастырылды.</p>
+<p class="muted">«Білемін» белгілері осы браузерде сақталады.</p></div>`}
+show('l1');
+</script>
+</body>
+</html>
